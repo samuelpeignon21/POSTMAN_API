@@ -1,4 +1,4 @@
-# Environnements contenant des valeurs réelles (secrets) : ne jamais les versionner
+# Environments holding real values (secrets): never commit them
 *.local.json
 *.secret.json
 .env
