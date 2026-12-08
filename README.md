@@ -1,41 +1,41 @@
 # POSTMAN_API
 
-Collections et environnements Postman pour l'API Teepee.
+Postman collections and environments for the Teepee API.
 
-## Contenu
+## Contents
 
-| Fichier | Rôle |
+| File | Purpose |
 | --- | --- |
-| `collections/Teepee - Demarrage API.postman_collection.json` | Requêtes de départ : token, lecture d'un formulaire, lecture d'un enregistrement, lecture avec relations |
-| `environments/Teepee.postman_environment.json` | Variables (adresse, routes, nom du formulaire, date de départ). Aucun secret. |
+| `collections/Teepee - Getting Started.postman_collection.json` | Starter requests: token, reading a form, reading a single record, reading with relations |
+| `environments/Teepee.postman_environment.json` | Variables (base URL, routes, form name, start date). No secrets. |
 
-## Importer dans Postman
+## Import into Postman
 
-1. Postman > **Import** > sélectionner les deux fichiers JSON.
-2. Sélectionner l'environnement **Teepee** en haut à droite.
-3. Remplacer les trois `A_COMPLETER_DEPUIS_SWAGGER` par les chemins exacts du Swagger Teepee.
-4. Saisir `client_id` et `client_secret` (Teepee > Configuration API) **uniquement dans la colonne « valeur actuelle »**.
-5. Lancer la requête 1, puis la requête 2.
+1. Postman > **Import** > select both JSON files.
+2. Select the **Teepee** environment in the top-right corner.
+3. Replace the three `TO_COMPLETE_FROM_SWAGGER` values with the exact paths from the Teepee Swagger.
+4. Enter `client_id` and `client_secret` (Teepee > API configuration) **in the "current value" column only**.
+5. Run request 1, then request 2.
 
-## Requêtes
+## Requests
 
-1. **Obtenir le token** : POST avec client ID et secret. Le script enregistre le token dans l'environnement (valable 1 h).
-2. **Lire un formulaire depuis une date** (`object data`) : GET avec `lastDate`. Les données vont de cette date jusqu'à maintenant.
-3. **Lire un seul enregistrement** : GET avec un object ID.
-4. **Lire avec les relations** (`object data with relation`) : POST qui ne crée rien ; le body décrit les relations voulues. Le body fourni est un modèle à remplacer par l'exemple du Swagger.
+1. **Get the token**: POST with the client ID and secret. The script saves the token in the environment (valid for 1 hour).
+2. **Read a form since a date** (`object data`): GET with `lastDate`. Returns the data from that date up to now.
+3. **Read a single record**: GET with an object ID.
+4. **Read with relations** (`object data with relation`): a POST that creates nothing; the body describes the relations to return. The body provided is a template to replace with the Swagger example.
 
-## Points d'attention sur l'API Teepee
+## Things to know about the Teepee API
 
-- Toute requête qui dépasse **3 minutes** est coupée et ne renvoie rien : toujours filtrer avec `lastDate` ou un object ID.
-- `lastDate` n'a pas de date de fin : on récupère toujours jusqu'à maintenant.
-- Les composants vides n'apparaissent pas dans les réponses.
-- `object data` renvoie des relations vides : utiliser la requête 4.
-- Le nom du formulaire et celui des relations sont leurs **noms techniques**, pas les noms affichés.
+- Any request that runs longer than **3 minutes** is stopped and returns nothing: always filter with `lastDate` or an object ID.
+- `lastDate` has no end date: data is always returned up to now.
+- Empty fields do not appear in responses.
+- `object data` returns empty relations: use request 4.
+- Form and relation names are their **technical names**, not the display names.
 
-## Sécurité
+## Security
 
-Ce dépôt est **public**. Ne jamais y versionner de client ID, de secret ou de token :
+This repository is **public**. Never commit a client ID, secret or token:
 
-- les variables secrètes de l'environnement exporté sont vides ;
-- avant tout export depuis Postman, vérifier que ces valeurs sont vides ;
-- les fichiers `*.local.json` et `*.secret.json` sont ignorés par Git.
+- the secret variables in the exported environment are empty;
+- before any export from Postman, check that these values are empty;
+- `*.local.json` and `*.secret.json` files are ignored by Git.

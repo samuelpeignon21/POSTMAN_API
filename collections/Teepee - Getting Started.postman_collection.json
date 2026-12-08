@@ -1,30 +1,30 @@
 {
   "info": {
     "_postman_id": "3df8c3ca-32a7-4145-b0bb-ea9b52df8344",
-    "name": "Teepee - Démarrage API",
-    "description": "Collection de départ pour l'API Teepee, d'après le cours d'Arnaud du 8 décembre 2026.\n\n**Avant de commencer**\n1. Sélectionner l'environnement « Teepee » en haut à droite.\n2. Dans l'environnement, copier depuis le Swagger les 3 chemins `route_*` (remplacer A_COMPLETER_DEPUIS_SWAGGER).\n3. Saisir `client_id` et `client_secret` (Teepee > Configuration API) dans la colonne **valeur actuelle** uniquement : elle reste sur ton poste.\n4. Vérifier le nom technique du formulaire dans `form_name`.\n\n**Ordre d'utilisation**\n- Lancer la requête 1 : le token est enregistré automatiquement dans `token` et utilisé par toutes les autres requêtes.\n- Le token dure 1 h : relancer la requête 1 quand une requête répond 401.\n- Toujours filtrer avec `last_date` : Teepee coupe toute requête qui dépasse 3 minutes.",
+    "name": "Teepee - Getting Started",
+    "description": "Starter collection for the Teepee API, based on Arnaud's training session of 8 December 2026.\n\n**Before you start**\n1. Select the \"Teepee\" environment in the top-right corner.\n2. In the environment, copy the 3 `route_*` paths from the Swagger (replace TO_COMPLETE_FROM_SWAGGER).\n3. Enter `client_id` and `client_secret` (Teepee > API configuration) in the **current value** column only: it stays on your machine.\n4. Check the form's technical name in `form_name`.\n\n**How to use it**\n- Run request 1: the token is saved automatically in `token` and used by every other request.\n- The token lasts 1 hour: run request 1 again when a request returns 401.\n- Always filter with `last_date`: Teepee stops any request that runs longer than 3 minutes.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "1 - Obtenir le token",
+      "name": "1 - Get the token",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Le serveur répond 200', function () { pm.response.to.have.status(200); });",
-              "let corps = {};",
-              "try { corps = pm.response.json(); } catch (e) { console.log('Réponse non JSON :', pm.response.text()); }",
-              "// Cherche le token sous les noms les plus courants",
-              "const token = corps.access_token || corps.token || (corps.data && (corps.data.token || corps.data.access_token));",
+              "pm.test('Server returns 200', function () { pm.response.to.have.status(200); });",
+              "let body = {};",
+              "try { body = pm.response.json(); } catch (e) { console.log('Response is not JSON:', pm.response.text()); }",
+              "// Look for the token under the most common field names",
+              "const token = body.access_token || body.token || (body.data && (body.data.token || body.data.access_token));",
               "if (token) {",
               "  pm.environment.set('token', token);",
-              "  pm.environment.set('token_obtenu_le', String(Date.now()));",
-              "  console.log('Token enregistré, valable 1 h.');",
+              "  pm.environment.set('token_obtained_at', String(Date.now()));",
+              "  console.log('Token saved, valid for 1 hour.');",
               "} else {",
-              "  console.warn('Token introuvable : regarde la réponse et adapte le nom du champ dans ce script.');",
+              "  console.warn('Token not found: check the response and adjust the field name in this script.');",
               "}"
             ]
           }
@@ -63,16 +63,16 @@
       "response": []
     },
     {
-      "name": "2 - Lire un formulaire depuis une date (object data)",
+      "name": "2 - Read a form since a date (object data)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Le serveur répond 200', function () { pm.response.to.have.status(200); });",
-              "const corps = pm.response.json();",
-              "if (Array.isArray(corps.data)) { console.log(corps.data.length + ' enregistrement(s) récupéré(s).'); }"
+              "pm.test('Server returns 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "if (Array.isArray(body.data)) { console.log(body.data.length + ' record(s) retrieved.'); }"
             ]
           }
         }
@@ -93,7 +93,7 @@
             {
               "key": "lastDate",
               "value": "{{last_date}}",
-              "description": "Nom et format du paramètre à vérifier dans le Swagger"
+              "description": "Check the parameter's name and format in the Swagger"
             }
           ]
         }
@@ -101,7 +101,7 @@
       "response": []
     },
     {
-      "name": "3 - Lire un seul enregistrement",
+      "name": "3 - Read a single record",
       "request": {
         "method": "GET",
         "header": [],
@@ -120,7 +120,7 @@
       "response": []
     },
     {
-      "name": "4 - Lire avec les relations (object data with relation)",
+      "name": "4 - Read with relations (object data with relation)",
       "request": {
         "method": "POST",
         "header": [
@@ -131,7 +131,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"relations\": [\n    {\n      \"name\": \"NOM_TECHNIQUE_DE_LA_RELATION\",\n      \"direction\": \"A_COMPLETER\",\n      \"return\": \"all\"\n    }\n  ]\n}",
+          "raw": "{\n  \"relations\": [\n    {\n      \"name\": \"RELATION_TECHNICAL_NAME\",\n      \"direction\": \"TO_COMPLETE\",\n      \"return\": \"all\"\n    }\n  ]\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -169,11 +169,11 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "// Avertit si le token a plus de 55 minutes (durée de vie Teepee : 1 h)",
-          "const obtenu = pm.environment.get('token_obtenu_le');",
-          "if (pm.info.requestName.indexOf('1 -') !== 0 && obtenu) {",
-          "  const minutes = (Date.now() - Number(obtenu)) / 60000;",
-          "  if (minutes > 55) { console.warn('Token probablement expiré (' + Math.round(minutes) + ' min) : relance la requête 1.'); }",
+          "// Warns when the token is older than 55 minutes (Teepee token lifetime: 1 hour)",
+          "const obtained = pm.environment.get('token_obtained_at');",
+          "if (pm.info.requestName.indexOf('1 -') !== 0 && obtained) {",
+          "  const minutes = (Date.now() - Number(obtained)) / 60000;",
+          "  if (minutes > 55) { console.warn('Token probably expired (' + Math.round(minutes) + ' min): run request 1 again.'); }",
           "}"
         ]
       }
