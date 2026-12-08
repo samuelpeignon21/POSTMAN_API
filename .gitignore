@@ -1,0 +1,4 @@
+# Environnements contenant des valeurs réelles (secrets) : ne jamais les versionner
+*.local.json
+*.secret.json
+.env
