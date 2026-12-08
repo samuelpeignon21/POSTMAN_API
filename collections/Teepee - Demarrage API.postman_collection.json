@@ -1,0 +1,182 @@
+{
+  "info": {
+    "_postman_id": "3df8c3ca-32a7-4145-b0bb-ea9b52df8344",
+    "name": "Teepee - Démarrage API",
+    "description": "Collection de départ pour l'API Teepee, d'après le cours d'Arnaud du 8 décembre 2026.\n\n**Avant de commencer**\n1. Sélectionner l'environnement « Teepee » en haut à droite.\n2. Dans l'environnement, copier depuis le Swagger les 3 chemins `route_*` (remplacer A_COMPLETER_DEPUIS_SWAGGER).\n3. Saisir `client_id` et `client_secret` (Teepee > Configuration API) dans la colonne **valeur actuelle** uniquement : elle reste sur ton poste.\n4. Vérifier le nom technique du formulaire dans `form_name`.\n\n**Ordre d'utilisation**\n- Lancer la requête 1 : le token est enregistré automatiquement dans `token` et utilisé par toutes les autres requêtes.\n- Le token dure 1 h : relancer la requête 1 quand une requête répond 401.\n- Toujours filtrer avec `last_date` : Teepee coupe toute requête qui dépasse 3 minutes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 - Obtenir le token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Le serveur répond 200', function () { pm.response.to.have.status(200); });",
+              "let corps = {};",
+              "try { corps = pm.response.json(); } catch (e) { console.log('Réponse non JSON :', pm.response.text()); }",
+              "// Cherche le token sous les noms les plus courants",
+              "const token = corps.access_token || corps.token || (corps.data && (corps.data.token || corps.data.access_token));",
+              "if (token) {",
+              "  pm.environment.set('token', token);",
+              "  pm.environment.set('token_obtenu_le', String(Date.now()));",
+              "  console.log('Token enregistré, valable 1 h.');",
+              "} else {",
+              "  console.warn('Token introuvable : regarde la réponse et adapte le nom du champ dans ce script.');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"client_id\": \"{{client_id}}\",\n  \"client_secret\": \"{{client_secret}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/{{route_token}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "{{route_token}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2 - Lire un formulaire depuis une date (object data)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Le serveur répond 200', function () { pm.response.to.have.status(200); });",
+              "const corps = pm.response.json();",
+              "if (Array.isArray(corps.data)) { console.log(corps.data.length + ' enregistrement(s) récupéré(s).'); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/{{route_object_data}}/{{form_name}}?lastDate={{last_date}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "{{route_object_data}}",
+            "{{form_name}}"
+          ],
+          "query": [
+            {
+              "key": "lastDate",
+              "value": "{{last_date}}",
+              "description": "Nom et format du paramètre à vérifier dans le Swagger"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3 - Lire un seul enregistrement",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/{{route_object_data}}/{{form_name}}/{{object_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "{{route_object_data}}",
+            "{{form_name}}",
+            "{{object_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4 - Lire avec les relations (object data with relation)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"relations\": [\n    {\n      \"name\": \"NOM_TECHNIQUE_DE_LA_RELATION\",\n      \"direction\": \"A_COMPLETER\",\n      \"return\": \"all\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/{{route_object_data_relation}}/{{form_name}}/{{object_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "{{route_object_data_relation}}",
+            "{{form_name}}",
+            "{{object_id}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Avertit si le token a plus de 55 minutes (durée de vie Teepee : 1 h)",
+          "const obtenu = pm.environment.get('token_obtenu_le');",
+          "if (pm.info.requestName.indexOf('1 -') !== 0 && obtenu) {",
+          "  const minutes = (Date.now() - Number(obtenu)) / 60000;",
+          "  if (minutes > 55) { console.warn('Token probablement expiré (' + Math.round(minutes) + ' min) : relance la requête 1.'); }",
+          "}"
+        ]
+      }
+    }
+  ]
+}
